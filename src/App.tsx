@@ -12,6 +12,8 @@ import Faq from "./screens/Faq";
 import Home from "./screens/Home";
 import { NotFound } from "./screens/NotFound";
 import Owners from "./screens/Owners";
+import VenueDetail from "./screens/VenueDetail";
+import Venues from "./screens/Venues";
 
 function ClientEffects() {
   useClientEffects();
@@ -30,6 +32,8 @@ export function AppShell() {
           <Route path="/about" element={<About />} />
           <Route path="/owners" element={<Owners />} />
           <Route path="/football-pitches-abuja" element={<Abuja />} />
+          <Route path="/venues" element={<Venues />} />
+          <Route path="/venues/:slug" element={<VenueDetail />} />
           <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/terms" element={<TermsAndConditions />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
