@@ -17,6 +17,16 @@
       "source": "/flutterwave-redirect/:path*",
       "destination": "https://pitchbookng.expo.app/flutterwave-redirect/:path*",
       "statusCode": 302
+    },
+    {
+      "source": "/venue/:slug",
+      "destination": "https://pitchbookng.expo.app/venue/:slug",
+      "statusCode": 302
+    },
+    {
+      "source": "/pitch/:slug",
+      "destination": "https://pitchbookng.expo.app/pitch/:slug",
+      "statusCode": 302
     }
   ]
 }

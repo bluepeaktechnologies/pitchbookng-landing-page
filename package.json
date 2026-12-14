@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "dev": "node scripts/fetch-venues.mjs && vite",
+    "fetch:venues": "node scripts/fetch-venues.mjs",
+    "build": "node scripts/fetch-venues.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "deploy": "npm run build && git push",
     "lint": "eslint .",
     "preview": "vite preview"

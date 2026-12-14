@@ -5,11 +5,17 @@ import { withAppStoreCampaign, withPlayReferrer } from "../lib/utm";
 
 type StoreButtonsProps = {
   layout?: "row" | "stack";
+  /** Hide the Google Play badge/placeholder entirely (e.g. venue pages). */
+  iosOnly?: boolean;
 };
 
-export default function StoreButtons({ layout = "row" }: StoreButtonsProps) {
+export default function StoreButtons({
+  layout = "row",
+  iosOnly = false,
+}: StoreButtonsProps) {
   const androidUrl = site.stores.android.url;
-  const wrap = layout === "stack" ? "flex flex-col gap-3" : "flex flex-wrap gap-3";
+  const wrap =
+    layout === "stack" ? "flex flex-col gap-3" : "flex flex-wrap gap-3";
 
   function openIos(event: MouseEvent<HTMLAnchorElement>) {
     trackEvent("app_store_click", { store: "ios" });
@@ -50,7 +56,7 @@ export default function StoreButtons({ layout = "row" }: StoreButtonsProps) {
         </div>
       </a>
 
-      {androidUrl ? (
+      {iosOnly ? null : androidUrl ? (
         <a
           href={androidUrl}
           aria-label="Get PitchBook NG on Google Play"
@@ -61,8 +67,8 @@ export default function StoreButtons({ layout = "row" }: StoreButtonsProps) {
       ) : (
         <div
           className="h-12 bg-zinc-800 rounded-lg flex items-center p-2 gap-3 opacity-80"
-          aria-label="PitchBook NG on Google Play, coming soon"
-          title="Coming soon on Google Play"
+          aria-label="Get PitchBook NG on Google Play"
+          title="Download on Google Play"
         >
           <img
             src="/images/play-store.png"
@@ -72,7 +78,7 @@ export default function StoreButtons({ layout = "row" }: StoreButtonsProps) {
             height={24}
           />
           <div className="flex flex-col gap-0">
-            <p className="text-white text-xs">Coming soon on</p>
+            <p className="text-white text-xs">Download on</p>
             <p className="text-white">Google Play</p>
           </div>
         </div>

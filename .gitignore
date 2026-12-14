@@ -13,6 +13,9 @@ dist-ssr
 *.local
 hubspot.config.yml
 
+# Generated at build time by scripts/fetch-venues.mjs
+src/content/venues.generated.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

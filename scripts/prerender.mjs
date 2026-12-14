@@ -34,17 +34,20 @@ function writeHtml(template, html, head, outFile) {
   fs.writeFileSync(outFile, withApp);
 }
 
-function sitemapXml(origin, routes) {
-  const lastmod = new Date().toISOString().slice(0, 10);
+function sitemapXml(origin, routes, lastmods = {}) {
+  const today = new Date().toISOString().slice(0, 10);
   const urls = routes
     .map((route) => {
       const loc = route === "/" ? `${origin}/` : `${origin}${route}`;
       const priority =
         route === "/"
           ? "1.0"
-          : route === "/football-pitches-abuja"
+          : route === "/football-pitches-abuja" || route === "/venues"
             ? "0.9"
-            : "0.7";
+            : route.startsWith("/venues/")
+              ? "0.8"
+              : "0.7";
+      const lastmod = lastmods[route] ?? today;
       return `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
@@ -61,7 +64,9 @@ ${urls}
 }
 
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-const { render, ROUTES } = await import(pathToFileURL(findSsrEntry()).href);
+const { render, ROUTES, LASTMOD, VENUES_META } = await import(
+  pathToFileURL(findSsrEntry()).href
+);
 const origin = "https://pitchbookng.com";
 
 for (const route of ROUTES) {
@@ -83,5 +88,14 @@ writeHtml(
 );
 console.log("prerendered /404.html");
 
-fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemapXml(origin, ROUTES));
+fs.writeFileSync(
+  path.join(dist, "sitemap.xml"),
+  sitemapXml(origin, ROUTES, LASTMOD),
+);
 console.log("wrote sitemap.xml");
+
+fs.writeFileSync(
+  path.join(dist, "venues-meta.json"),
+  `${JSON.stringify(VENUES_META)}\n`,
+);
+console.log("wrote venues-meta.json");

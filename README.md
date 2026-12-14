@@ -40,6 +40,37 @@ Set these in Vercel (Production) and optionally in a local `.env`:
 |---|---|
 | `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID (`G-XXXXXXXX`). Analytics is skipped when unset. |
 | `VITE_GOOGLE_SITE_VERIFICATION` | Optional Search Console HTML tag verification token |
+| `SUPABASE_FUNCTIONS_URL` | `https://<project-ref>.supabase.co/functions/v1`, used at build time to fetch venues |
+| `LANDING_API_KEY` | Shared secret for the `public-venues` edge function. Build-time only: **no `VITE_` prefix**, never shipped to the browser |
+
+## Venue pages (`/venues`, `/venues/:slug`)
+
+Public, prerendered marketing pages for every active venue that has verified pitches.
+
+- `npm run build` first runs `scripts/fetch-venues.mjs`, which calls the Supabase
+  `public-venues` edge function and writes `src/content/venues.generated.json`
+  (gitignored). Every venue then becomes a static HTML page, plus sitemap entries
+  and `SportsActivityLocation` JSON-LD.
+- Locally, with no env vars, an empty list is written so the site still builds.
+  Put the two variables in `.env.local` to build with real data.
+- On Vercel (`VERCEL=1`) a failed or empty fetch **fails the build**, so a broken
+  API can't deploy an empty `/venues` and de-index the venue pages.
+- "Book a slot" links go to the client web app (`webApps.client`) at
+  `/venue/<slug>`. iOS Safari's smart app banner opens the installed app instead.
+- The build publishes `/venues-meta.json` (`generatedAt`). The Supabase
+  `trigger-landing-rebuild` function compares that with the latest venue, pitch,
+  hours or price change and calls the Vercel deploy hook when the site is behind,
+  or when the data is over 24h old.
+
+**One-time setup**
+
+1. Pick a long random key (`openssl rand -hex 32`).
+2. Supabase: `supabase secrets set LANDING_API_KEY=<key> LANDING_DEPLOY_HOOK_URL=<vercel deploy hook>`,
+   then `supabase functions deploy public-venues trigger-landing-rebuild`.
+3. Vercel: add `SUPABASE_FUNCTIONS_URL` and `LANDING_API_KEY` to the project env,
+   and create a Deploy Hook (Settings → Git → Deploy Hooks).
+4. Schedule `POST <functions-url>/trigger-landing-rebuild` every 15 minutes with
+   the `x-cron-secret: $CRON_SECRET` header, the same way `run-background-jobs` is scheduled.
 
 ## UTM-tagged bio links
 
